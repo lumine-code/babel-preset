@@ -1,3 +1,5 @@
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
 const babel = require("@babel/core");
 const preset = require("../src");
 
@@ -26,11 +28,11 @@ describe("Babel preset", () => {
       }
     `);
 
-    expect(code).not.toMatch(/["']use strict["']/);
+    assert.doesNotMatch(code, /["']use strict["']/);
 
     const Example = evaluateCommonJS(code);
-    expect(new Example().read(null)).toBe(1);
-    expect(new Example().read({ value: 2 })).toBe(2);
+    assert.equal(new Example().read(null), 1);
+    assert.equal(new Example().read({ value: 2 }), 2);
   });
 
   it("uses the classic React runtime so per-file JSX pragmas remain valid", () => {
@@ -44,7 +46,7 @@ describe("Babel preset", () => {
       "settings-view.js",
     );
 
-    expect(code).toMatch(/etch\.dom\("div"/);
+    assert.match(code, /etch\.dom\("div"/);
   });
 
   it("supports legacy decorators", () => {
@@ -63,8 +65,8 @@ describe("Babel preset", () => {
       "display.js",
     );
 
-    expect(code).not.toMatch(/@observer/);
-    expect(evaluateCommonJS(code).observed).toBe(true);
+    assert.doesNotMatch(code, /@observer/);
+    assert.equal(evaluateCommonJS(code).observed, true);
   });
 
   it("preserves ES modules when keepModules is enabled", () => {
@@ -75,8 +77,8 @@ describe("Babel preset", () => {
       typescript: false,
     });
 
-    expect(code).toMatch(/export const answer = 42/);
-    expect(code).not.toMatch(/module\.exports|exports\.answer/);
+    assert.match(code, /export const answer = 42/);
+    assert.doesNotMatch(code, /module\.exports|exports\.answer/);
   });
 
   it("can retain Babel's default-export wrapper", () => {
@@ -87,7 +89,7 @@ describe("Babel preset", () => {
       typescript: false,
     });
 
-    expect(evaluateCommonJS(code)).toEqual({ default: 42 });
+    assert.deepEqual(evaluateCommonJS(code), { default: 42 });
   });
 
   it("keeps strict mode when no opt-out trigger is present", () => {
@@ -97,7 +99,7 @@ describe("Babel preset", () => {
       typescript: false,
     });
 
-    expect(code).toMatch(/["']use strict["']/);
+    assert.match(code, /["']use strict["']/);
   });
 
   it("honors custom directive and comment triggers for non-strict files", () => {
@@ -114,8 +116,8 @@ describe("Babel preset", () => {
       notStrictCommentTriggers: ["legacy file"],
     });
 
-    expect(directiveCode).not.toMatch(/["']use strict["']/);
-    expect(commentCode).not.toMatch(/["']use strict["']/);
+    assert.doesNotMatch(directiveCode, /["']use strict["']/);
+    assert.doesNotMatch(commentCode, /["']use strict["']/);
   });
 
   it("marks every explicitly strict file as non-strict when requested", () => {
@@ -126,7 +128,7 @@ describe("Babel preset", () => {
       removeAllUseStrict: true,
     });
 
-    expect(code).not.toMatch(/["']use strict["']/);
-    expect(code).toMatch(/["']not strict["']/);
+    assert.doesNotMatch(code, /["']use strict["']/);
+    assert.match(code, /["']not strict["']/);
   });
 });
